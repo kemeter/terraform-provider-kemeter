@@ -305,7 +305,7 @@ func (r *addonResource) resolvePlan(ctx context.Context, template, wanted string
 		names = append(names, fmt.Sprintf("%q", plan.Name))
 	}
 
-	return provider, client.AddonPlan{}, fmt.Errorf("the %s provider has no plan %q. Its plans: %s", template, wanted, strings.Join(names, ", "))
+	return provider, client.AddonPlan{}, fmt.Errorf("the %s addon type has no plan %q. Its plans: %s", template, wanted, strings.Join(names, ", "))
 }
 
 func findProvider(providers []client.AddonProvider, template string) (client.AddonProvider, error) {
@@ -317,7 +317,7 @@ func findProvider(providers []client.AddonProvider, template string) (client.Add
 		templates = append(templates, fmt.Sprintf("%q", provider.Template))
 	}
 
-	return client.AddonProvider{}, fmt.Errorf("no addon provider %q. The providers: %s", template, strings.Join(templates, ", "))
+	return client.AddonProvider{}, fmt.Errorf("no addon type %q. The types: %s", template, strings.Join(templates, ", "))
 }
 
 func (r *addonResource) waitUntilReady(ctx context.Context, id string) (client.Addon, error) {
