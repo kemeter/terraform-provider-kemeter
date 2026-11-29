@@ -1,0 +1,41 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_wrapper: false
+      - run: go vet ./...
+      - run: test -z "$(gofmt -l .)"
+      - name: Acceptance tests, against an in-memory API, through OpenTofu
+        run: |
+          export TF_ACC_TERRAFORM_PATH="$(command -v tofu)"
+          go test -count=1 ./...
+        env:
+          TF_ACC: "1"
+          TF_ACC_PROVIDER_HOST: registry.opentofu.org
+      - name: Documentation is up to date
+        run: |
+          go build -o bin/terraform-provider-kemeter .
+          mkdir -p dist/schema
+          cp examples/provider/provider.tf dist/schema/main.tf
+          printf 'provider_installation {\n  dev_overrides {\n    "registry.opentofu.org/kemeter/kemeter" = "%s/bin"\n  }\n  direct {}\n}\n' "$PWD" > dist/tofurc
+          (cd dist/schema && TF_CLI_CONFIG_FILE=../tofurc tofu providers schema -json) \
+            | jq '.provider_schemas |= with_entries(.key = "registry.terraform.io/hashicorp/kemeter")' > dist/schema.json
+          go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.25.0 generate \
+            --provider-name kemeter --rendered-provider-name Kemeter --providers-schema dist/schema.json
+          git diff --exit-code docs
