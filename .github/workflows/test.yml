@@ -28,6 +28,15 @@ jobs:
         env:
           TF_ACC: "1"
           TF_ACC_PROVIDER_HOST: registry.opentofu.org
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Acceptance tests, against an in-memory API, through Terraform
+        run: |
+          export TF_ACC_TERRAFORM_PATH="$(command -v terraform)"
+          go test -count=1 ./internal/provider/
+        env:
+          TF_ACC: "1"
       - name: Documentation is up to date
         run: |
           go build -o bin/terraform-provider-kemeter .

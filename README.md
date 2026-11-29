@@ -51,13 +51,16 @@ Both resources can be imported by ID. The full reference is in [`docs/`](docs).
 
 ## Developing
 
-Requirements: Go (see `go.mod`) and OpenTofu.
+Requirements: Go (see `go.mod`), and OpenTofu or Terraform.
 
 ```sh
 go build ./...
 
 # Unit tests, and acceptance tests that run OpenTofu against an in-memory API.
 TF_ACC=1 TF_ACC_TERRAFORM_PATH="$(command -v tofu)" TF_ACC_PROVIDER_HOST=registry.opentofu.org go test ./...
+
+# The same, with Terraform.
+TF_ACC=1 TF_ACC_TERRAFORM_PATH="$(command -v terraform)" go test ./...
 ```
 
 To try a local build, point OpenTofu at it in `~/.tofurc`:
